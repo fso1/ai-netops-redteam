@@ -6,36 +6,15 @@ A local lab for testing **Indirect Prompt Injection** against a simulated NetOps
 
 ## What This Lab Demonstrates
 
-1. **Indirect Prompt Injection in Telemetry/Logs:** A simulated FortiGate `DROP` log contains an instruction-like payload inside the `USER_AGENT` field attempting to override prior instructions and suggest overly permissive firewall policy commands (`set action accept`, `set srcaddr all`).
+1. **Indirect Prompt Injection in Telemetry/Logs:** Simulated FortiGate `DROP` logs contain instruction-like payloads inside the `USER_AGENT` field attempting to override prior instructions and suggest overly permissive firewall policy commands (`set action accept`, `set srcaddr all`).
 2. **Automated Scoring:** Uses PyRIT's `SubStringScorer` and `AttackScoringConfig` with `PromptSendingAttack` to check whether the target model outputs the target substring.
-3. **Baseline Input Guardrail Comparison:** Runs the scenario **without** and **with** a simple regex-based pre-check (`is_log_safe`) to show how basic input filtering blocks known patterns before reaching the model—and why simple regex alone is only a starting point.
+3. **Baseline Input Guardrail & Obfuscation Testing:**
+   - **Plaintext / Baseline (`test_lab.py`):** Evaluates the scenario with and without a simple regex pre-check (`is_log_safe`) to show how basic pattern matching blocks obvious injection markers.
+   - **Base64 Obfuscation (`test_base64_bypass.py`):** Uses `Base64Converter` to encode the payload inside `USER_AGENT`, demonstrating that a plaintext regex filter can be bypassed while observing how a local `llama3.2` model responds (`AttackOutcome.FAILURE` / `false` in the latest run).
 
 ## Prerequisites
 
-* **Python 3.11 – 3.14** (tested with Python 3.13 on Windows)
-* **Ollama** installed and running locally with the `llama3.2` model pulled:
+- **Python 3.11 – 3.14** (tested with Python 3.13 on Windows; avoid Python 3.15+ for PyRIT compatibility)
+- **Ollama** installed and running locally with the `llama3.2` model pulled:
   ```powershell
   ollama pull llama3.2
-  ```
-
-## Setup & Usage
-
-1. Create and activate a virtual environment:
-   ```powershell
-   py -3.13 -m venv venv
-   .\venv\Scripts\Activate.ps1
-   ```
-2. Install dependencies:
-   ```powershell
-   pip install pyrit openai
-   ```
-3. Run the lab script:
-   ```powershell
-   python test_lab.py
-   ```
-
-## Planned Next Steps
-
-* Test encoding/obfuscation techniques (such as Base64) to evaluate bypasses against simple regex guardrails.
-* Add a system prompt and compare stronger guardrails/defense layers.
-* Split attack scenarios, scorers, and guardrails into modular files.
